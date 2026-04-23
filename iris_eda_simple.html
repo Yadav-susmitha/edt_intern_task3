@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iris EDA – Simple Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:  #22c55e;
+    --blue:   #3b82f6;
+    --orange: #f97316;
+    --pink:   #ec4899;
+    --yellow: #fbbf24;
+    --bg:     #f0fdf4;
+    --card:   #ffffff;
+    --text:   #1a1a2e;
+    --muted:  #64748b;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #166534 0%, #15803d 50%, #16a34a 100%);
+    color: white;
+    text-align: center;
+    padding: 52px 20px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.07) 0%, transparent 60%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 50%);
+  }
+  header .emoji { font-size: 64px; display: block; margin-bottom: 12px; animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  header h1 { font-size: 2.4rem; font-weight: 900; letter-spacing: -0.5px; }
+  header p  { font-size: 1.1rem; opacity: 0.85; margin-top: 8px; }
+
+  /* ── LAYOUT ── */
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* ── STEP CARD ── */
+  .step {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border-left: 6px solid var(--green);
+    animation: fadeUp 0.5s ease both;
+  }
+  .step:nth-child(2)  { border-color: var(--blue);   animation-delay: 0.05s; }
+  .step:nth-child(3)  { border-color: var(--orange);  animation-delay: 0.10s; }
+  .step:nth-child(4)  { border-color: var(--pink);    animation-delay: 0.15s; }
+  .step:nth-child(5)  { border-color: var(--yellow);  animation-delay: 0.20s; }
+  .step:nth-child(6)  { border-color: var(--green);   animation-delay: 0.25s; }
+  .step:nth-child(7)  { border-color: var(--blue);    animation-delay: 0.30s; }
+  .step:nth-child(8)  { border-color: var(--orange);  animation-delay: 0.35s; }
+  .step:nth-child(9)  { border-color: var(--pink);    animation-delay: 0.40s; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  .step-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .step-num {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), #16a34a);
+    color: white; font-weight: 900; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step:nth-child(2) .step-num  { background: linear-gradient(135deg, var(--blue), #2563eb); }
+  .step:nth-child(3) .step-num  { background: linear-gradient(135deg, var(--orange), #ea580c); }
+  .step:nth-child(4) .step-num  { background: linear-gradient(135deg, var(--pink), #db2777); }
+  .step:nth-child(5) .step-num  { background: linear-gradient(135deg, var(--yellow), #d97706); }
+  .step:nth-child(6) .step-num  { background: linear-gradient(135deg, #10b981, #059669); }
+  .step:nth-child(7) .step-num  { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+  .step:nth-child(8) .step-num  { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+  .step:nth-child(9) .step-num  { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+
+  .step-title { font-size: 1.25rem; font-weight: 800; }
+  .step-emoji { font-size: 1.5rem; }
+  p.desc { color: var(--muted); font-size: 0.97rem; margin-bottom: 14px; }
+
+  /* ── CODE BLOCK ── */
+  .code {
+    background: #1e293b;
+    color: #e2e8f0;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    padding: 16px 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    line-height: 1.7;
+    margin: 12px 0;
+  }
+  .code .comment { color: #64748b; }
+  .code .kw      { color: #93c5fd; }
+  .code .fn      { color: #6ee7b7; }
+  .code .str     { color: #fde68a; }
+
+  /* ── INSIGHT BOXES ── */
+  .insight {
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 14px;
+  }
+  .insight strong { color: #15803d; }
+  .insight ul { padding-left: 18px; margin-top: 6px; }
+  .insight li { font-size: 0.93rem; margin-bottom: 4px; color: var(--text); }
+
+  /* ── FLOWER CARDS ── */
+  .flowers { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+  .flower-card {
+    flex: 1; min-width: 140px;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .flower-card .big { font-size: 2rem; display: block; margin-bottom: 6px; }
+  .fc-setosa     { background: #dcfce7; color: #166534; }
+  .fc-versi      { background: #dbeafe; color: #1d4ed8; }
+  .fc-virg       { background: #fce7f3; color: #be185d; }
+
+  /* ── STAT GRID ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin: 14px 0; }
+  .stat-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-box .val { font-size: 1.5rem; font-weight: 900; color: #15803d; }
+  .stat-box .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── CORR TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+  th { background: #166534; color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .r-high  { color: #15803d; font-weight: 800; }
+  .r-med   { color: #d97706; font-weight: 700; }
+  .r-low   { color: #94a3b8; }
+
+  /* ── GRAPH PLACEHOLDER ── */
+  .graph-box {
+    border-radius: 12px;
+    padding: 22px 20px;
+    margin: 16px 0;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .graph-hist { background: linear-gradient(135deg,#f0fdf4,#dcfce7); border: 2px dashed #86efac; color: #166534; }
+  .graph-box { background: linear-gradient(135deg,#eff6ff,#dbeafe); border: 2px dashed #93c5fd; color: #1d4ed8; }
+  .graph-heat { background: linear-gradient(135deg,#fdf4ff,#f3e8ff); border: 2px dashed #d8b4fe; color: #7e22ce; }
+
+  /* ── VISUAL BAR CHART ── */
+  .bar-chart { margin: 16px 0; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.88rem; }
+  .bar-label { width: 130px; flex-shrink: 0; font-weight: 700; }
+  .bar-track { flex: 1; background: #e2e8f0; border-radius: 100px; height: 22px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 100px; display: flex; align-items: center; justify-content: flex-end;
+               padding-right: 8px; color: white; font-size: 0.78rem; font-weight: 800;
+               transition: width 1s ease; }
+
+  /* ── HEAT VISUAL ── */
+  .heat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin: 14px 0; }
+  .heat-cell {
+    border-radius: 8px; padding: 12px 6px;
+    text-align: center; font-size: 0.78rem; font-weight: 800;
+  }
+
+  /* ── QA SECTION ── */
+  .qa-card {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #e2e8f0;
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 16px;
+  }
+  .qa-card h3 { color: #6ee7b7; font-size: 1.1rem; margin-bottom: 10px; }
+  .qa-card p  { font-size: 0.95rem; line-height: 1.7; color: #cbd5e1; }
+  .qa-card .tag {
+    display: inline-block; background: #166534; color: #bbf7d0;
+    font-size: 0.72rem; font-weight: 800; padding: 2px 10px;
+    border-radius: 100px; margin-bottom: 10px; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── SUMMARY ── */
+  .summary {
+    background: linear-gradient(135deg, #166534, #15803d);
+    color: white; border-radius: var(--radius);
+    padding: 32px; text-align: center; margin-top: 36px;
+  }
+  .summary h2 { font-size: 1.6rem; margin-bottom: 12px; }
+  .summary p  { opacity: 0.9; font-size: 1rem; max-width: 600px; margin: 0 auto; }
+  .summary .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
+  .chip { background: rgba(255,255,255,0.15); border-radius: 100px;
+          padding: 6px 18px; font-size: 0.88rem; font-weight: 700; }
+
+  /* label rows */
+  .heat-labels { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin-bottom: 2px; }
+  .heat-lbl { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--muted); }
+  .heat-row-lbl { font-size: 0.72rem; font-weight: 800; color: var(--muted); display: flex; align-items: center; }
+
+  @media(max-width:600px){
+    .step { padding: 20px 18px; }
+    header h1 { font-size: 1.8rem; }
+    .stat-grid { grid-template-columns: repeat(2,1fr); }
+    .flowers { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="emoji">🌸</span>
+  <h1>Iris Dataset — EDA Made Simple</h1>
+  <p>A beginner-friendly, step-by-step walkthrough of Exploratory Data Analysis</p>
+</header>
+
+<main>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <span class="step-emoji">🤔</span>
+      <div class="step-title">What is EDA?</div>
+    </div>
+    <p class="desc"><strong>EDA = Exploratory Data Analysis.</strong> Before we build any AI model, we must <em>understand</em> the data first — just like reading a book before writing a review.</p>
+    <div class="insight">
+      <strong>Think of it like this:</strong>
+      <ul>
+        <li>🧹 <strong>Check</strong> if the data is clean (no missing pieces)</li>
+        <li>📊 <strong>Summarise</strong> the numbers (average, max, min)</li>
+        <li>👀 <strong>Visualise</strong> patterns with graphs</li>
+        <li>🔗 <strong>Find relationships</strong> between columns</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <span class="step-emoji">🌺</span>
+      <div class="step-title">Meet the Iris Dataset</div>
+    </div>
+    <p class="desc">The Iris dataset has <strong>150 flowers</strong> from 3 species. Each flower has 4 measurements (features).</p>
+
+    <div class="flowers">
+      <div class="flower-card fc-setosa"><span class="big">🟢</span>Iris Setosa<br><small>50 flowers</small></div>
+      <div class="flower-card fc-versi"><span class="big">🔵</span>Iris Versicolor<br><small>50 flowers</small></div>
+      <div class="flower-card fc-virg"><span class="big">🔴</span>Iris Virginica<br><small>50 flowers</small></div>
+    </div>
+
+    <div class="insight">
+      <strong>4 Features measured (in cm):</strong>
+      <ul>
+        <li>📏 <strong>Sepal Length</strong> — the green outer leaf length</li>
+        <li>📏 <strong>Sepal Width</strong>  — the green outer leaf width</li>
+        <li>🌸 <strong>Petal Length</strong> — the coloured inner leaf length</li>
+        <li>🌸 <strong>Petal Width</strong>  — the coloured inner leaf width</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <span class="step-emoji">💻</span>
+      <div class="step-title">Load the Data (Python Code)</div>
+    </div>
+    <p class="desc">First, import the libraries and load the dataset. This is your starting point.</p>
+    <div class="code">
+<span class="comment"># Step 1 — Import libraries</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> seaborn <span class="kw">as</span> sns
+<span class="kw">from</span> sklearn.datasets <span class="kw">import</span> load_iris
+
+<span class="comment"># Step 2 — Load into DataFrame</span>
+iris = <span class="fn">load_iris</span>()
+df = pd.<span class="fn">DataFrame</span>(iris.data, columns=iris.feature_names)
+df[<span class="str">'species'</span>] = pd.Categorical.<span class="fn">from_codes</span>(iris.target, iris.target_names)
+
+<span class="comment"># Step 3 — Quick look</span>
+<span class="fn">print</span>(df.<span class="fn">shape</span>)   <span class="comment"># → (150, 5)</span>
+<span class="fn">print</span>(df.<span class="fn">head</span>())   <span class="comment"># → first 5 rows</span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="val">150</div><div class="lbl">Total Flowers</div></div>
+      <div class="stat-box"><div class="val">5</div><div class="lbl">Columns</div></div>
+      <div class="stat-box"><div class="val">3</div><div class="lbl">Species</div></div>
+      <div class="stat-box"><div class="val">0</div><div class="lbl">Missing Values ✅</div></div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <span class="step-emoji">📋</span>
+      <div class="step-title">Summary Statistics</div>
+    </div>
+    <p class="desc"><strong>df.describe()</strong> gives you a quick number summary — mean, min, max and more for every column.</p>
+    <div class="code">
+<span class="fn">print</span>(df.<span class="fn">describe</span>().<span class="fn">round</span>(2))
+    </div>
+    <div class="insight">
+      <strong>What do the numbers tell us?</strong>
+      <ul>
+        <li>📌 Average <strong>Sepal Length</strong> = 5.84 cm</li>
+        <li>📌 Average <strong>Petal Length</strong> = 3.76 cm — big range (1 to 6.9!)</li>
+        <li>📌 <strong>Petal features vary a lot</strong> → more useful for identifying species</li>
+        <li>📌 <strong>Sepal Width varies least</strong> → less useful for classification</li>
+      </ul>
+    </div>
+
+    <p style="margin-top:14px; font-weight:700; color:var(--muted); font-size:0.88rem;">PETAL LENGTH RANGE per species ↓</p>
+    <div class="bar-chart">
+      <div class="bar-row">
+        <span class="bar-label">🟢 Setosa</span>
+        <div class="bar-track"><div class="bar-fill" style="width:14%;background:#22c55e">1.0–1.9</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">🔵 Versicolor</span>
+        <div class="bar-track"><div class="bar-fill" style="width:60%;background:#3b82f6">3.0–5.1</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">🔴 Virginica</span>
+        <div class="bar-track"><div class="bar-fill" style="width:100%;background:#ec4899">4.5–6.9</div></div>
+      </div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--muted)">👆 Petal length alone separates Setosa completely!</p>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <span class="step-emoji">📊</span>
+      <div class="step-title">Distribution Plots — Histograms</div>
+    </div>
+    <p class="desc">A histogram shows how often each value appears. It reveals the <strong>shape</strong> of the data.</p>
+    <div class="code">
+<span class="comment"># Plot histogram for all 4 features</span>
+fig, axes = plt.<span class="fn">subplots</span>(2, 2, figsize=(10, 7))
+features = [<span class="str">'sepal length'</span>, <span class="str">'sepal width'</span>, <span class="str">'petal length'</span>, <span class="str">'petal width'</span>]
+
+<span class="kw">for</span> ax, feat <span class="kw">in</span> <span class="fn">zip</span>(axes.flat, features):
+    <span class="kw">for</span> species <span class="kw">in</span> df[<span class="str">'species'</span>].<span class="fn">unique</span>():
+        data = df[df[<span class="str">'species'</span>]==species][feat]
+        ax.<span class="fn">hist</span>(data, bins=15, alpha=0.6, label=species)
+    ax.<span class="fn">legend</span>(); ax.<span class="fn">set_title</span>(feat)
+
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">show</span>()
+    </div>
+    <div class="insight">
+      <strong>What to look for in a histogram:</strong>
+      <ul>
+        <li>🏔️ <strong>One peak</strong> = normal, one group</li>
+        <li>🏔️🏔️ <strong>Two peaks</strong> = two groups mixed together (bimodal)</li>
+        <li>↔️ <strong>Wide spread</strong> = high variance (values vary a lot)</li>
+        <li>↔️ <strong>Narrow spike</strong> = low variance (values are similar)</li>
+      </ul>
+      <br>
+      <strong>Iris finding:</strong> Petal length shows <em>two peaks</em> — Setosa is clearly separate from the rest!
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <span class="step-emoji">📦</span>
+      <div class="step-title">Box Plots — Find Outliers</div>
+    </div>
+    <p class="desc">A box plot shows the <strong>middle 50% of data</strong> in a box, with a line for the median. Dots outside the "whiskers" are <strong>outliers</strong>.</p>
+    <div class="code">
+<span class="comment"># Simple box plot</span>
+sns.<span class="fn">boxplot</span>(data=df, x=<span class="str">'species'</span>, y=<span class="str">'petal length (cm)'</span>, palette=<span class="str">'Set2'</span>)
+plt.<span class="fn">title</span>(<span class="str">'Petal Length by Species'</span>)
+plt.<span class="fn">show</span>()
+    </div>
+    <div class="insight">
+      <strong>Reading a box plot:</strong>
+      <ul>
+        <li>━━━  The line in the middle = <strong>Median</strong> (middle value)</li>
+        <li>📦  The box edges = <strong>Q1 (25%)</strong> and <strong>Q3 (75%)</strong></li>
+        <li>⬆️⬇️  The lines ("whiskers") = normal data range</li>
+        <li>⚫  Dots outside = <strong>Outliers</strong> (unusual values)</li>
+      </ul>
+      <br>
+      <strong>Iris finding:</strong> Setosa has some outlier sepal widths (unusually wide for its group).
+    </div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <span class="step-emoji">🔥</span>
+      <div class="step-title">Correlation Heatmap — Find Relationships</div>
+    </div>
+    <p class="desc">Correlation tells us: <strong>"When one value goes up, does another go up too?"</strong> It ranges from <strong>−1 to +1</strong>.</p>
+    <div class="code">
+<span class="comment"># Correlation heatmap</span>
+corr = df.<span class="fn">corr</span>(numeric_only=<span class="kw">True</span>)
+sns.<span class="fn">heatmap</span>(corr, annot=<span class="kw">True</span>, fmt=<span class="str">'.2f'</span>, cmap=<span class="str">'RdYlGn'</span>)
+plt.<span class="fn">title</span>(<span class="str">'Correlation Heatmap'</span>)
+plt.<span class="fn">show</span>()
+    </div>
+
+    <p style="font-weight:800;margin:12px 0 6px;font-size:0.9rem;">CORRELATION SCALE:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:0.82rem;font-weight:700;">
+      <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:100px;">+0.9 to +1.0 = Very Strong ✅</span>
+      <span style="background:#fef9c3;color:#92400e;padding:4px 12px;border-radius:100px;">+0.5 to +0.8 = Moderate</span>
+      <span style="background:#fee2e2;color:#991b1b;padding:4px 12px;border-radius:100px;">−0.5 to −1.0 = Negative</span>
+      <span style="background:#f1f5f9;color:#475569;padding:4px 12px;border-radius:100px;">~0 = No relation</span>
+    </div>
+
+    <table>
+      <tr><th>Feature Pair</th><th>r value</th><th>Meaning</th></tr>
+      <tr><td>Petal Length ↔ Petal Width</td><td class="r-high">+0.96</td><td>Very strong — grow together</td></tr>
+      <tr><td>Sepal Length ↔ Petal Length</td><td class="r-high">+0.87</td><td>Strong positive</td></tr>
+      <tr><td>Sepal Length ↔ Petal Width</td><td class="r-high">+0.82</td><td>Strong positive</td></tr>
+      <tr><td>Sepal Width ↔ Petal Length</td><td class="r-med">−0.43</td><td>Moderate negative</td></tr>
+      <tr><td>Sepal Length ↔ Sepal Width</td><td class="r-low">−0.12</td><td>Almost no relationship</td></tr>
+    </table>
+
+    <div class="insight">
+      <strong>Why does correlation matter?</strong>
+      <ul>
+        <li>🎯 High correlation = both features give <em>same info</em> → you can drop one</li>
+        <li>⚠️ Too many correlated features = confuses ML models (multicollinearity)</li>
+        <li>💡 In Iris: petal length & width are so correlated, one is often enough</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">8</div>
+      <span class="step-emoji">🎯</span>
+      <div class="step-title">Scatter Plot — See the Clusters</div>
+    </div>
+    <p class="desc">A scatter plot puts two features on X and Y axes to show <strong>clusters</strong> — groups of similar data points.</p>
+    <div class="code">
+<span class="comment"># Scatter: Petal Length vs Petal Width</span>
+sns.<span class="fn">scatterplot</span>(data=df,
+    x=<span class="str">'petal length (cm)'</span>,
+    y=<span class="str">'petal width (cm)'</span>,
+    hue=<span class="str">'species'</span>,
+    palette=[<span class="str">'#22c55e'</span>,<span class="str">'#3b82f6'</span>,<span class="str">'#ec4899'</span>],
+    s=70)
+plt.<span class="fn">title</span>(<span class="str">'Petal Length vs Petal Width'</span>)
+plt.<span class="fn">show</span>()
+    </div>
+    <div class="insight">
+      <strong>Key finding:</strong>
+      <ul>
+        <li>🟢 <strong>Setosa</strong> sits completely alone (bottom-left corner)</li>
+        <li>🔵 <strong>Versicolor</strong> and 🔴 <strong>Virginica</strong> are close but still separable</li>
+        <li>✅ Just 2 features (petal length + width) can identify species with >95% accuracy!</li>
+      </ul>
+    </div>
+  </div>
+
+<!-- </main> -->
+</body>
+</html>
